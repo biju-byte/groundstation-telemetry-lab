@@ -90,11 +90,19 @@ make fault SAT=SAT-B     # degrade the downlink of SAT-B
    ```bash
    make clear
    ```
+### Screenshots
 
-<!-- Add screenshots to docs/img/ and reference them here, e.g.:
-![Grafana dashboard](docs/img/grafana.png)
-![Alertmanager](docs/img/alertmanager.png)
--->
+**Healthy baseline**
+![Grafana dashboard, no fault](docs/img/grafana-nofault.png)
+
+**After `make fault`: SAT-B downlink degrades**
+![Grafana dashboard with fault](docs/img/grafana-withfault.png)
+
+**Prometheus: SNR per satellite**
+![Prometheus SNR graph](docs/img/prometheus.png)
+
+**Alertmanager: grouped alerts routed to the webhook receiver**
+![Alertmanager alerts](docs/img/alerts.png)
 
 ## Local development
 
