@@ -1,0 +1,39 @@
+# Values for the kube-prometheus-stack Helm chart (local demo settings).
+prometheus:
+  prometheusSpec:
+    # Discover ServiceMonitors / PrometheusRules from any namespace without Helm release labels
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 2d
+
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: alert-sink
+      group_by: ["alertname", "satellite"]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 1h
+      routes:
+        # The always-firing Watchdog alert only proves the pipeline works; drop it.
+        - matchers:
+            - 'alertname = "Watchdog"'
+          receiver: "null"
+        # Critical alerts are repeated more often.
+        - matchers:
+            - 'severity = "critical"'
+          receiver: alert-sink
+          repeat_interval: 15m
+    receivers:
+      - name: "null"
+      - name: alert-sink
+        webhook_configs:
+          - url: http://alert-sink.groundstation.svc.cluster.local:8080/
+            send_resolved: true
+
+grafana:
+  # Demo only. Never use a static password outside a local lab.
+  adminPassword: admin

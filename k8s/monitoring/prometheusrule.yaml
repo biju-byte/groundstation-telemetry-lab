@@ -1,0 +1,41 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: groundstation-alerts
+  namespace: groundstation
+spec:
+  groups:
+    - name: groundstation.rules
+      rules:
+        - record: groundstation:packet_error_ratio:rate2m
+          expr: |
+            sum by (satellite) (rate(groundstation_packet_errors_total[2m]))
+            /
+            sum by (satellite) (rate(groundstation_packets_received_total[2m]))
+
+        - alert: TelemetryLinkSNRLow
+          expr: groundstation_link_snr_db < 8
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Downlink SNR low for {{ $labels.satellite }}"
+            description: "SNR for {{ $labels.satellite }} has been {{ $value | printf \"%.1f\" }} dB (< 8 dB) for more than 1 minute."
+
+        - alert: TelemetryPacketErrorRateHigh
+          expr: groundstation:packet_error_ratio:rate2m > 0.05
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Packet error ratio high for {{ $labels.satellite }}"
+            description: "More than 5% of packets from {{ $labels.satellite }} are corrupted."
+
+        - alert: TelemetrySimulatorDown
+          expr: up{job="telemetry-sim"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "telemetry-sim target is down"
+            description: "Prometheus cannot scrape telemetry-sim in namespace {{ $labels.namespace }}."

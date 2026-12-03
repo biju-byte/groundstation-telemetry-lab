@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: groundstation-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"   # picked up by the Grafana sidecar of kube-prometheus-stack
+data:
+  groundstation.json: |
+    {
+      "title": "Ground Station Telemetry",
+      "uid": "gs-telemetry",
+      "schemaVersion": 39,
+      "refresh": "10s",
+      "time": { "from": "now-30m", "to": "now" },
+      "panels": [
+        {
+          "id": 1, "type": "timeseries", "title": "Downlink SNR (dB)",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [ { "refId": "A", "expr": "groundstation_link_snr_db", "legendFormat": "{{satellite}}" } ]
+        },
+        {
+          "id": 2, "type": "timeseries", "title": "Packets per second",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "targets": [ { "refId": "A", "expr": "sum by (satellite) (rate(groundstation_packets_received_total[1m]))", "legendFormat": "{{satellite}}" } ]
+        },
+        {
+          "id": 3, "type": "timeseries", "title": "Packet error ratio",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+          "targets": [ { "refId": "A", "expr": "groundstation:packet_error_ratio:rate2m", "legendFormat": "{{satellite}}" } ]
+        },
+        {
+          "id": 4, "type": "timeseries", "title": "Battery voltage (V)",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+          "targets": [ { "refId": "A", "expr": "groundstation_battery_voltage_volts", "legendFormat": "{{satellite}}" } ]
+        }
+      ]
+    }
